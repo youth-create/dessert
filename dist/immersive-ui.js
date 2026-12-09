@@ -96,7 +96,7 @@
         ${control("out","缩小","minus",{action:"imm-camera",quiet:true})}
         ${control("reset","复位视角","reset",{action:"imm-camera",quiet:true})}
       </div>
-      <p class="globe-hint">${showFlat?"拖动平移 · 滚轮缩放 · 点击国家查看档案":app.atlasMode==="network"?"拖动旋转网络 · 点击节点筛选":"拖动旋转 · 滚轮缩放 · 点击国家查看档案"}</p>`;
+      <p class="globe-hint">${showFlat?"拖动平移 · 滚轮缩放 · 点击国家查看档案":app.atlasMode==="network"?"拖动节点调整布局 · 拖动空白旋转 · 点击节点筛选":"拖动旋转 · 滚轮缩放 · 点击国家查看档案"}</p>`;
   }
   function placeMatches(value){
     const normalize=value=>searchText(value.trim()).replace(/[.·’'-]/g,"").replace(/\s+/g," ");
@@ -200,7 +200,7 @@
       return `<div class="drawer-bridge"><div class="drawer-fields">${flavorSelect()}</div>
         <p class="drawer-help">选择风味后，匹配的国家会变色。多选时，甜品须同时包含这些风味。跨洲弧线表示样本关联。</p>${bridge(rows)}</div>`;
     }
-    return `<p class="drawer-help">点选节点筛选味道，阈值控制画面保留的关联。</p>
+    return `<p class="drawer-help">点击三维节点可筛选风味，并点亮与它直接相连的节点和连线。拖动节点可调整布局，共现阈值控制保留的关联。</p>
       ${capable?control("volume",app.atlasMode==="network"?"返回地球仪":"在主舞台看立体网络","network",{action:"imm-net-volume",active:app.atlasMode==="network"}):""}
       <div class="drawer-network">${network()}</div>${legend(GROUPS)}`;
   }

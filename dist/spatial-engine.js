@@ -311,11 +311,15 @@
       this.camera.lookAt(this.target);
       if(invalidate)this.invalidate();
     }
-    rayPick(e){
-      if(!this.spec)return null;
+    pointerRay(e){
       const box=this.canvas.getBoundingClientRect();
       this.screen.set((e.clientX-box.left)/box.width*2-1,1-(e.clientY-box.top)/box.height*2);
       this.ray.setFromCamera(this.screen,this.camera);
+      return this.ray.ray;
+    }
+    rayPick(e){
+      if(!this.spec)return null;
+      this.pointerRay(e);
       const hits=this.ray.intersectObjects(this.spec.picks||this.spec.scene.children,true);
       hitLoop: for(const hit of hits){
         let current=hit.object;
@@ -344,7 +348,7 @@
       el.addEventListener("pointerdown",e=>{
         if(e.button>2)return;
         el.setPointerCapture(e.pointerId);
-        this.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,total:0,button:e.button});
+        this.pointers.set(e.pointerId,{x:e.clientX,y:e.clientY,startX:e.clientX,startY:e.clientY,total:0,button:e.button});
       });
       el.addEventListener("pointermove",e=>{
         const current=this.pointers.get(e.pointerId);
@@ -367,6 +371,23 @@
         current.total+=Math.hypot(dx,dy);
         if(current.total<3&&!others)return;
         hand();
+        if(!others&&current.button===0&&!e.shiftKey&&this.spec?.beginNodeDrag){
+          if(current.nodeDrag===undefined){
+            const hit=this.rayPick({clientX:current.startX,clientY:current.startY});
+            current.nodeDrag=this.spec.beginNodeDrag(hit,this.ray.ray,this.camera)||null;
+          }
+          if(current.nodeDrag){
+            current.draggedNode=true;
+            current.nodeDrag.move(this.pointerRay(e));
+            this.invalidate(true);
+            el.style.cursor="grabbing";
+            return;
+          }
+        }
+        current.nodeDrag?.release();
+        others?.nodeDrag?.release();
+        if(current.nodeDrag)current.nodeDrag=null;
+        if(others?.nodeDrag)others.nodeDrag=null;
         if(others&&before>8){
           const after=Math.hypot(current.x-others.x,current.y-others.y);
           this.orbit.radius*=before/Math.max(8,after);
@@ -391,13 +412,15 @@
         const multiple=this.pointers.size>1;
         this.pointers.delete(e.pointerId);
         el.style.cursor="grab";
-        if(e.type==="pointerup"&&info&&info.total<4&&!multiple&&e.button===0){
+        info?.nodeDrag?.release();
+        if(e.type==="pointerup"&&info&&!info.draggedNode&&info.total<4&&!multiple&&e.button===0){
           const hit=this.rayPick(e);
           if(hit)this.onPick?.(hit,e);
         }
       };
       el.addEventListener("pointerup",release);
       el.addEventListener("pointercancel",release);
+      el.addEventListener("lostpointercapture",release);
       el.addEventListener("contextmenu",e=>e.preventDefault());
       el.addEventListener("pointerleave",()=>{
         if(this.parallax)this.parallax={x:0,y:0};

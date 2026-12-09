@@ -48,6 +48,7 @@
     const layout=cache.get("f:"+layoutKey);
     const rose=0xe8b29e, common=compare.length===2?intersection(compare[0].flavors,compare[1].flavors):[];
     const selected=new Set(state.filters.flavors);
+    const focused=state.filters.flavors.at(-1);
     const group=new T.Group();
     scene.add(group);
     const nodes=new Map(), edges=[];
@@ -59,11 +60,12 @@
       const r=.105+Math.sqrt(weight)*.047;
       const obj=mesh(new T.SphereGeometry(r,25,17),material(color,.31,.07,{emissive:color,emissiveIntensity:.18}),group,p.x,p.y,p.z);
       obj.userData.hit={kind:"flavor",id:t,tip:`${t} · ${weight} 款 · ${FLAVORS[t]}`};
+      let ring;
       if(selected.has(t)||common.includes(t)){
-        const ring=torus(group,r*1.43,.012,rose,[p.x,p.y,p.z],false,.41);
+        ring=torus(group,r*1.43,.012,rose,[p.x,p.y,p.z],false,.41);
         ring.rotation.y=.34;
       }
-      nodes.set(t,{obj,p,color});
+      nodes.set(t,{obj,ring,p:obj.position,velocity:v(),radius:r});
     }
     const pairs=[];
     drawNodes.forEach((a,i)=>drawNodes.slice(i+1).forEach(b=>{
@@ -71,16 +73,133 @@
       if(n>=state.minCo||bridge)pairs.push({a,b,n,bridge});
     }));
     pairs.sort((a,b)=>Number(b.bridge)-Number(a.bridge)||b.n-a.n);
+    const edgeGeometry=new T.CylinderGeometry(1,1,1,6);
     for(const {a,b,n,bridge} of pairs.slice(0,115)){
-      const A=nodes.get(a).p,B=nodes.get(b).p;
-      const mid=A.clone().lerp(B,.5).add(v(0,.075+Math.min(.2,n*.046),0));
-      const line=arc(group,[A,mid,B],bridge?rose:0xc2b6a5,Math.min(.037,.009+n*.004),bridge?.80:.21+Math.min(.39,n*.071));
-      edges.push({a,b,line,opacity:line.material.opacity});
+      const left=nodes.get(a),right=nodes.get(b);
+      const opacity=bridge?.80:.21+Math.min(.39,n*.071);
+      const line=new T.Mesh(edgeGeometry,material(bridge?rose:0xc2b6a5,.65,.12,{transparent:true,opacity,depthWrite:false}));
+      group.add(line);
+      edges.push({a,b,left,right,line,opacity,color:bridge?rose:0xc2b6a5,width:Math.min(.037,.009+n*.004),
+        distance:left.p.distanceTo(right.p),strength:.014+Math.min(n,12)*.002});
     }
-    const ground=cylinder(scene,8.55,8.88,.15,0x233b3c,[0,-.12,0],{rough:.74,segments:88});
-    ground.castShadow=false;
-    torus(scene,8.05,.017,0x84987c,[0,.01,0],true,.35);
+    if(!edges.length)edgeGeometry.dispose();
+    const bodies=[...nodes.values()], center=v(0,2.87,0), up=v(0,1,0), offset=v();
+    const connected=new Set(focused?[focused]:[]);
+    if(focused){
+      for(const {a,b} of edges)if(a===focused||b===focused){connected.add(a);connected.add(b);}
+      const geometry=new T.PlaneGeometry(1,1);
+      const glow=new T.ShaderMaterial({
+        vertexShader:`
+          varying vec2 point;
+          void main(){
+            point=uv-.5;
+            vec4 center=modelViewMatrix*vec4(0.0,0.0,0.0,1.0);
+            center.xy+=position.xy*length(modelMatrix[0].xyz);
+            gl_Position=projectionMatrix*center;
+          }`,
+        fragmentShader:`
+          varying vec2 point;
+          void main(){
+            float alpha=.44*(1.0-smoothstep(.12,.49,length(point)));
+            gl_FragColor=vec4(1.0,.75,.38,alpha);
+          }`,
+        transparent:true,depthWrite:false,blending:T.AdditiveBlending
+      });
+      for(const id of connected){
+        const node=nodes.get(id);
+        const halo=new T.Mesh(geometry,glow);
+        halo.scale.setScalar(node.radius*(id===focused?5.6:4.5));
+        halo.raycast=()=>{};
+        node.obj.add(halo);
+      }
+    }
+    function lightNeighborhood(id){
+      const near=new Set(id?[id]:[]);
+      for(const edge of edges){
+        const active=id&&(edge.a===id||edge.b===id);
+        if(active){near.add(edge.a);near.add(edge.b);}
+        const lit=focused&&active;
+        edge.line.material.color.setHex(lit?0xffd995:edge.color);
+        edge.line.material.emissive.setHex(lit?0xf0a94c:0);
+        edge.line.material.emissiveIntensity=lit?.85:0;
+        edge.line.material.opacity=id?(active?.95:.07):edge.opacity;
+      }
+      for(const [key,node] of nodes){
+        const dim=Boolean(id&&!near.has(key));
+        const lit=focused&&connected.has(key);
+        node.obj.material.transparent=dim;
+        node.obj.material.depthWrite=!dim;
+        node.obj.material.opacity=dim?.26:1;
+        node.obj.material.emissiveIntensity=lit?(key===focused?1.65:1.12):.18;
+      }
+    }
+    lightNeighborhood(focused);
+    let pinned=null, settleFrames=0;
+    function alignEdges(){
+      for(const {left,right,line,width} of edges){
+        offset.subVectors(right.p,left.p);
+        const length=offset.length();
+        line.position.copy(left.p).lerp(right.p,.5);
+        line.scale.set(width,length,width);
+        if(length>1e-6)line.quaternion.setFromUnitVectors(up,offset.multiplyScalar(1/length));
+      }
+    }
+    alignEdges();
     const spec={...specFor("atlas",scene),position:v(8.25,6.65,12.55),target:v(0,2.86,0),min:3.9,max:25,
+      picks:bodies.map(node=>node.obj),
+      beginNodeDrag(hit,ray,camera){
+        const node=hit?.kind==="flavor"?nodes.get(hit.id):null;
+        if(!node)return null;
+        const plane=new T.Plane().setFromNormalAndCoplanarPoint(camera.getWorldDirection(v()),node.p);
+        const point=ray.intersectPlane(plane,v());
+        if(!point)return null;
+        const grabOffset=node.p.clone().sub(point);
+        pinned=node;
+        node.velocity.setScalar(0);
+        return {
+          move(nextRay){
+            if(!nextRay.intersectPlane(plane,point))return;
+            node.p.copy(point).add(grabOffset).sub(center).clampLength(0,8).add(center);
+            settleFrames=85;
+          },
+          release(){
+            if(pinned===node)pinned=null;
+          }
+        };
+      },
+      update(){
+        if(!settleFrames)return false;
+        if(!pinned)settleFrames--;
+        for(const {left,right,distance,strength} of edges){
+          offset.subVectors(right.p,left.p);
+          const length=offset.length();
+          if(length<1e-6)continue;
+          offset.multiplyScalar((length-distance)*strength/length);
+          left.velocity.add(offset);
+          right.velocity.sub(offset);
+        }
+        for(let i=0;i<bodies.length;i++)for(let j=i+1;j<bodies.length;j++){
+          const a=bodies[i],b=bodies[j];
+          offset.subVectors(b.p,a.p);
+          const length=offset.length();
+          if(length<1e-6)offset.set(1,0,0);
+          else offset.multiplyScalar(1/length);
+          const collision=Math.max(0,a.radius+b.radius+.12-length);
+          offset.multiplyScalar(collision*.22+.018/(.5+length*length));
+          a.velocity.sub(offset);
+          b.velocity.add(offset);
+        }
+        for(const node of bodies){
+          if(node===pinned)node.velocity.setScalar(0);
+          else{
+            node.velocity.addScaledVector(offset.subVectors(center,node.p),.002).multiplyScalar(.74).clampLength(0,.22);
+            node.p.add(node.velocity);
+          }
+          node.ring?.position.copy(node.p);
+        }
+        alignEdges();
+        return true;
+      },
       labels(runtime){
         const tags=[...new Set([...selected,...sources.slice(0,runtime.orbit.radius<10?15:7)])];
         return tags.filter(t=>nodes.has(t)).map(t=>({text:t,active:selected.has(t),point:nodes.get(t).p.clone().add(v(0,.24,0))}));
@@ -90,16 +209,7 @@
         if(row)runtime.focus(row.p,row.p.clone().add(v(2.3,2.05,5.4)),530);
       },
       hover(hit){
-        const t=hit?.kind==="flavor"?hit.id:null,near=new Set(t?[t]:[]);
-        for(const e of edges){
-          const active=t&&(e.a===t||e.b===t);
-          if(active){near.add(e.a);near.add(e.b);}
-          e.line.material.opacity=t?(active?.9:.042):e.opacity;
-        }
-        for(const [id,r] of nodes){
-          r.obj.material.transparent=!!t&&!near.has(id);
-          r.obj.material.opacity=t&&!near.has(id)?.27:1;
-        }
+        if(!focused)lightNeighborhood(hit?.kind==="flavor"?hit.id:null);
       }
     };
     return spec;
