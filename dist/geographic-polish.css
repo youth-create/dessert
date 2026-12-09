@@ -102,8 +102,12 @@
   stroke-width:2.4;
   stroke-linejoin:round
 }
-.flat-chart .flat-place-mark path{fill:#e7b167;stroke:#834635;stroke-width:.72}
-.flat-chart .flat-place-mark text{fill:#4a2c22;stroke:#fff4df;font-size:8px}
+.flat-chart .flat-place-halo{fill:#ffe4a755;stroke:#8e542b;stroke-width:1.1}
+.flat-chart .flat-place-core{fill:#f4bd64;stroke:#fff6dd;stroke-width:1.1}
+.flat-chart .flat-place-mark text{
+  fill:#4a2c22;stroke:#fff4df;stroke-width:2.6;paint-order:stroke;stroke-linejoin:round;
+  font-size:9px;font-weight:700
+}
 .atlas-country-profile{border-bottom:1px solid var(--hair);padding-bottom:10px;margin:0 0 6px}
 .atlas-country-profile dl{margin:0}
 .atlas-country-profile dl div{

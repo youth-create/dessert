@@ -187,9 +187,8 @@
   const style = document.createElement("style");
   style.textContent = `
   #jingle-player{
-    position:fixed; right:22px; bottom:22px; z-index:80;
-    display:flex; align-items:center; gap:10px;
-    padding:8px 14px 8px 8px; border-radius:999px;
+    display:flex; align-items:center; gap:7px; flex:none;
+    padding:3px 8px 3px 3px; border-radius:999px;
     background:rgba(255,251,244,.82); border:1px solid rgba(120,96,72,.28);
     box-shadow:0 10px 26px -14px rgba(58,42,28,.55), 0 1px 0 rgba(255,255,255,.7) inset;
     backdrop-filter:blur(10px) saturate(1.05);
@@ -203,7 +202,7 @@
     box-shadow:0 12px 30px -12px rgba(160,96,52,.55), 0 1px 0 rgba(255,255,255,.8) inset;
   }
   #jingle-player .jp-btn{
-    position:relative; width:34px; height:34px; flex:0 0 34px;
+    position:relative; width:28px; height:28px; flex:0 0 28px;
     display:grid; place-items:center; border:none; border-radius:50%;
     background:linear-gradient(150deg,#b9825a,#8d5f42); color:#fff8ee;
     cursor:pointer; padding:0; transition:transform .25s ease, filter .25s ease;
@@ -223,23 +222,20 @@
   }
   #jingle-player .jp-label{ white-space:nowrap; }
   #jingle-player .jp-label b{ font-weight:600; letter-spacing:.04em; }
-  #jingle-player .jp-label span{ opacity:.62; margin-left:4px; font-size:11.5px; }
   #jingle-player .jp-vol{
-    -webkit-appearance:none; appearance:none; width:0; opacity:0;
+    -webkit-appearance:none; appearance:none; width:48px; margin:0;
     height:3px; border-radius:2px; background:rgba(120,96,72,.28);
-    transition:width .3s ease, opacity .3s ease; cursor:pointer;
-  }
-  #jingle-player:hover .jp-vol, #jingle-player:focus-within .jp-vol, #jingle-player.on .jp-vol{
-    width:62px; opacity:1;
+    cursor:pointer;
   }
   #jingle-player .jp-vol::-webkit-slider-thumb{
     -webkit-appearance:none; width:11px; height:11px; border-radius:50%;
     background:#a3714e; border:2px solid #fff8ee; box-shadow:0 1px 3px rgba(90,64,44,.4);
   }
-  @media (max-width:640px){
-    #jingle-player{ right:14px; bottom:14px; padding:7px 12px 7px 7px; }
-    #jingle-player .jp-vol{ width:52px; opacity:1; }
-    #jingle-player .jp-label span{ display:none; }
+  @media (max-width:1400px){
+    #jingle-player .jp-label{ display:none; }
+  }
+  @media (max-width:420px){
+    #jingle-player .jp-vol{ width:38px; }
   }
   @media (prefers-reduced-motion:reduce){
     #jingle-player.on .jp-btn::after{ animation:none; }
@@ -250,7 +246,7 @@
   wrap.id = "jingle-player";
   wrap.innerHTML = `
     <button class="jp-btn" type="button" aria-pressed="false" title="播放 Jingle Bells" aria-label="播放 Jingle Bells">${ICON_NOTE}</button>
-    <span class="jp-label"><b>Jingle Bells</b><span>冬日铃音</span></span>
+    <span class="jp-label"><b>Jingle Bells</b></span>
     <input class="jp-vol" type="range" min="0" max="100" value="60" aria-label="音量">`;
 
   const btn = wrap.querySelector(".jp-btn");
@@ -278,7 +274,7 @@
   });
 
   function mount(){
-    if(!document.body.contains(wrap)) document.body.append(wrap);
+    document.querySelector(".masthead-actions")?.append(wrap);
   }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount);
   else mount();

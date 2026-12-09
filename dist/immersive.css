@@ -51,9 +51,16 @@ body.room-on .masthead{
   border-radius:3px;white-space:nowrap;font-size:11px;font-weight:600
 }
 .globe-city::before{content:"";display:block;width:4px;height:4px;transform:rotate(45deg);background:#8edddc}
-.globe-city.is-current{color:#fff0ca;background:#14212ff0;border-color:#e2be7599}
-.globe-city.is-current::before{background:#efc479}
 button.globe-city:hover,button.globe-city:focus-visible{background:#294958;color:#fff1ce;border-color:#aadad4}
+button.globe-city.is-current{
+  z-index:1;gap:8px;padding-inline:6px 8px;transform:translate(-11px,-50%);
+  color:#382515;background:#f4cd84;border-color:#fff1bd;
+  box-shadow:0 0 0 2px #503716,0 0 12px #ffc66f85
+}
+.globe-city.is-current::before{
+  width:8px;height:8px;border:1px solid #fff6dd;border-radius:50%;
+  transform:none;background:#8a5026;box-shadow:0 0 0 1px #8a5026
+}
 .globe-place-note{
   position:absolute;left:clamp(20px,4vw,61px);bottom:94px;z-index:2;width:max-content;
   display:grid;align-items:start;gap:5px;min-width:148px;padding:9px 12px;color:#eee1c5;

@@ -374,16 +374,33 @@
       if(!shaded)paintGrid();
       for(const f of geography){
         const selectedHere=f.id===selected;
+        if(shaded&&selectedHere)continue;
         const active=byCountry.has(f.id);
         ctx.lineWidth=scale*(selectedHere?1.75:shaded?.74:1.12);
-        ctx.strokeStyle=shaded?(selectedHere?"#efcc89":flavor&&active?"#e4e1ca90":"#c8dfdf50"):mode==="sphere"?"#2a4041":"#746c5f";
+        ctx.strokeStyle=shaded?(flavor&&active?"#e4e1ca90":"#c8dfdf50"):mode==="sphere"?"#2a4041":"#746c5f";
         ctx.fillStyle=color(f,selected,active,flavor,flavorColor);
-        ctx.globalAlpha=shaded?selectedHere?.52:flavor&&active?.64:.02:flavor&&!active&&!selectedHere?.78:1;
+        ctx.globalAlpha=shaded?flavor&&active?.64:.02:flavor&&!active&&!selectedHere?.78:1;
         traceFeature(ctx,f,point);
         ctx.fill("evenodd");
         ctx.globalAlpha=1;ctx.stroke();
       }
-      if(shaded)paintGrid();
+      if(shaded){
+        paintGrid();
+        const feature=features.get(selected);
+        if(feature){
+          traceFeature(ctx,feature,point);
+          ctx.fillStyle="#f4ba59";
+          ctx.globalAlpha=.78;
+          ctx.fill("evenodd");
+          ctx.globalAlpha=1;
+          ctx.strokeStyle="#624220";
+          ctx.lineWidth=scale*4;
+          ctx.stroke();
+          ctx.strokeStyle="#fff1bd";
+          ctx.lineWidth=scale*2.15;
+          ctx.stroke();
+        }
+      }
       if(!shaded)oceanNames(ctx,point,mode,scale);
       if(mode==="folio"){
         ctx.setLineDash([4*scale,6*scale]);ctx.lineWidth=2.2*scale;ctx.strokeStyle="#9f593a";

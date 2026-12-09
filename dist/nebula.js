@@ -5,10 +5,13 @@
 
   function star(node,focused){
     const d=node.record,selected=d.id===focused;
-    const label=d.name+" · "+d.country;
+    const degree=`度数 ${node.degree}`;
+    const label=`${d.name} · ${d.country} · ${degree}`;
+    const art=artSrc(d);
+    const image=art?`<img src="${esc(art)}" alt="" width="360" height="360" loading="lazy" decoding="async" onerror="this.remove()">`:"";
     return `<button type="button" class="nebula-star${selected?" is-current":""}${node.visible?"":" is-dim"}${state.pair.includes(d.id)?" is-paired":""}"
-      data-action="nebula-pick" data-value="${d.id}" aria-label="${esc(label)}" aria-pressed="${selected}" ${node.visible?"":"disabled"} title="${esc(label)}">
-      ${dishImage(d)}<span class="nebula-star-title">${esc(d.name)}</span></button>`;
+      data-action="nebula-pick" data-value="${d.id}" aria-label="${esc(label)}" aria-pressed="${selected}" ${node.visible?"":"disabled"}>
+      ${image}<span class="nebula-star-title">${esc(d.name)} · ${degree}</span></button>`;
   }
 
   function profile(entry,visible){
@@ -88,7 +91,8 @@
       </section>
       <details class="nebula-method">
         <summary>星图怎样排布</summary>
-        <p>带插画的圆片代表甜品，金色光点构成背景。甜品按 Jaccard 风味相似度相互吸引，斥力和碰撞约束为节点留出空间，风味组中心提供轻微引力。筛选保留计算后的三维坐标。选择甜品可查看最相近的几条关系和具体相似度。</p>
+        <p>每个插画或光点代表一款甜品，悬停可查看名称。节点随视角由近到远逐渐变淡。甜品按 Jaccard 风味相似度排布，选中后会突出显示相近的甜品和连线。</p>
+        <p>度数是在全库中与该甜品的风味相似度达到 ${pct(nebula.linkThreshold)} 的其他甜品数量。度数越高，节点的基础尺寸越大。近处节点会因透视显得更大，悬停可查看具体度数。</p>
       </details>
     </div>`;
   }

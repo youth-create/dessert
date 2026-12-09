@@ -9,11 +9,13 @@
     {id:"tea", name:"茶香与豆香", x:-153, y:105, z:150, examples:["mochi","dorayaki","anmitsu","che-ba-mau"]},
     {id:"spice", name:"香料与糖蜜", x:108, y:80, z:-176, examples:["pumpkin","arroz","suspiro","apple-strudel","gingerbread","gulab-jamun"]}
   ];
-  const highlights = new Set(["sago","mochi","pavlova","tiramisu","log","brig","sticky","brulee","pumpkin","arroz","choco","lamington","nanaimo","malva","anzac","dorayaki","rose-milk","alfajor"]);
+  const linkThreshold=.16;
 
   function solve(records, similarity) {
     const indices = new Map(records.map((record,index)=>[record.id,index]));
     const scores = records.map((record,i)=>records.map((other,j)=>i===j?0:similarity(record,other)));
+    const degrees=scores.map(row=>row.filter(weight=>weight>=linkThreshold).length);
+    const maxDegree=Math.max(1,...degrees);
     const counts = new Map();
     const nodes = records.map((record,i)=>{
       let group=groups[0], strongest=-1;
@@ -26,9 +28,9 @@
       const angle=2.39996*position;
       const offset=11+Math.sqrt(position)*21;
       return {
-        record,group,
+        record,group,degree:degrees[i],
         x:group.x+Math.cos(angle)*offset, y:group.y+Math.sin(angle)*offset, z:group.z+Math.sin(angle*.77)*offset,
-        vx:0,vy:0,vz:0, radius:highlights.has(record.id)?22+record.sweet*1.1:12+record.sweet*.9
+        vx:0,vy:0,vz:0, radius:11+13*Math.sqrt(degrees[i]/maxDegree)
       };
     });
 
@@ -41,7 +43,7 @@
           const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z;
           const distance=Math.max(.01,Math.hypot(dx,dy,dz));
           const weight=scores[i][j];
-          const spring=weight>=.16?(distance-(192-132*weight))*.014*weight:0;
+          const spring=weight>=linkThreshold?(distance-(192-132*weight))*.014*weight:0;
           const charge=Math.min(10,6700/(distance*distance));
           const collision=Math.max(0,a.radius+b.radius+9-distance)*.34;
           const pull=(spring-charge-collision)*cooling/distance;
@@ -59,7 +61,7 @@
 
     return nodes.map((node,i)=>({...node,neighbors:nodes
       .map((other,j)=>({id:other.record.id,weight:scores[i][j]}))
-      .filter(other=>other.weight>0)
+      .filter(other=>other.weight>=linkThreshold)
       .sort((a,b)=>b.weight-a.weight||a.id.localeCompare(b.id))}));
   }
 
@@ -148,7 +150,15 @@
     const sprites=nodes.map(node=>({node,element:view.querySelector('[data-value="'+CSS.escape(node.record.id)+'"]')}));
     const row=new Map(nodes.map(node=>[node.record.id,{}]));
     const selected=nodes.find(node=>node.record.id===current);
+    const visibleCount=nodes.filter(node=>node.visible).length;
+    const farOpacity=.27+.12*(1-Math.min(1,visibleCount/55));
     const links=(selected?.neighbors||[]).filter(n=>nodes.find(p=>p.record.id===n.id)?.visible).slice(0,4);
+    const linked=new Set(links.map(({id})=>id));
+    for(const {node,element} of sprites){
+      const id=node.record.id;
+      element.classList.toggle("is-linked",linked.has(id));
+      element.classList.toggle("is-muted",Boolean(selected&&id!==current&&!linked.has(id)));
+    }
     const rotate=stage.querySelector('[data-space-action="auto"]');
     let width=1,height=1,dpr=1,raf=0,previous=0,drag=null,stopped=false,suppress=0,motionAllowed=!reduce;
     let discScale=1;
@@ -171,7 +181,10 @@
       surface.height=Math.max(1,Math.round(height*dpr));
       context?.setTransform(dpr,0,0,dpr,0,0);
       discScale=Math.min(1.2,Math.max(.63,Math.min(width/1080,height/650)))*1.84;
-      for(const {node,element} of sprites)element.style.setProperty("--node-size",node.radius*discScale+"px");
+      for(const {node,element} of sprites){
+        element.style.setProperty("--node-size",node.radius*discScale+"px");
+        element.style.setProperty("--light-size",node.radius*.32+"px");
+      }
       draw();
     }
 
@@ -203,6 +216,11 @@
         element.style.scale=perspective;
         element.style.zIndex=Math.round(p.z+300)+(node.record.id===current?600:0);
         element.style.visibility=inside?"visible":"hidden";
+        if(inside){
+          const proximity=clamp((p.z+210)/440,0,1);
+          const opacity=farOpacity+(1-farOpacity)*Math.pow(proximity,1.65);
+          element.style.setProperty("--depth-opacity",opacity.toFixed(3));
+        }
       }
       if(!context)return;
       context.clearRect(0,0,width,height);
@@ -310,5 +328,5 @@
     observer.observe(view);reflectRotation();resize();request();
     return ()=>{stopped=true;cancelAnimationFrame(raf);observer.disconnect();signal.abort();};
   }
-  window.AtlasNebulaSpace={groups,solve,camera,mount};
+  window.AtlasNebulaSpace={groups,linkThreshold,solve,camera,mount};
 })();

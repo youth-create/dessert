@@ -26,7 +26,7 @@
 | `models-3d.js` | 甜品参数化网格、PBR 材质、近远景细节 |
 | `geo-3d.js`、`globe-3d.js`、`map-data.js` | 经纬度、球面纹理、展开地图与样本弧线 |
 | `data.js`、`expanded-data.js`、`world-data.js`、`DATA-SOURCES.md` | 数据、来源和评分口径 |
-| `music.js` | 右下角 Jingle Bells 背景音乐（WebAudio 实时合成，无外部音频文件） |
+| `music.js` | 顶部导航栏的 Jingle Bells 背景音乐（WebAudio 实时合成，无外部音频文件） |
 
 ## 构建与校验
 

@@ -24,14 +24,10 @@ body[data-view=planets] .base button{color:var(--star-gold)}
 .nebula-star{
   position:absolute;display:block;left:0;top:0;width:var(--node-size,0px);aspect-ratio:1;
   transform:translate(-50%,-50%);transform-origin:0 0;padding:2px;overflow:visible;border-radius:50%;
-  border:1px solid #fff0b6;
-  background:linear-gradient(145deg,#fff0ca,#eec77d 46%,#b17843 67%,#f5dca0);
-  box-shadow:0 0 3px 1px #ffdb8e9c,0 0 10px #e29b56ab,0 0 24px #e3a6564e;
-  opacity:.95;transition:opacity 160ms,box-shadow 180ms;cursor:pointer;line-height:0;
-}
-.nebula-star::before{
-  content:"";position:absolute;inset:-4px;border-radius:50%;pointer-events:none;
-  border:1px solid #ffd98c49;filter:blur(1.4px)
+  border:1px solid #f0d7a4;
+  background:#d4b27d;
+  box-shadow:0 0 5px #e4ab5980;
+  opacity:var(--depth-opacity,.95);transition:box-shadow 180ms;cursor:pointer;line-height:0;
 }
 .nebula-star img{
   display:block;width:100%;height:100%;aspect-ratio:1;object-fit:contain;object-position:center;
@@ -43,15 +39,26 @@ body[data-view=planets] .base button{color:var(--star-gold)}
   box-shadow:0 0 2px 1px #fff0b7,0 0 8px 2px #ffcf7fc7,0 0 21px #f4ab5ea5,0 0 34px #b9784658;opacity:1
 }
 .nebula-star:hover:not(:disabled),.nebula-star:focus-visible{z-index:1250!important}
-.nebula-star.is-paired{border-color:#dc9bb8;box-shadow:0 0 0 1px #d593ab,0 0 13px #d593ab77}
-.nebula-star.is-dim{opacity:.13;pointer-events:none;box-shadow:none}
-.nebula-star.is-dim::before{display:none}
+.nebula-star.is-paired{border-color:#dc9bb8;box-shadow:0 0 0 1px #d593ab,0 0 13px #d593ab77;opacity:1}
+.nebula-star.is-linked{opacity:max(.82,var(--depth-opacity,.95))}
+.nebula-star.is-muted{opacity:calc(.18 + var(--depth-opacity,.95) * .17);box-shadow:none}
+.nebula-star.is-muted:is(:hover,:focus-visible):not(:disabled){opacity:.55}
+.nebula-star:not(:has(>img)){border-color:transparent;background:transparent;box-shadow:none}
+.nebula-star:not(:has(>img))::before{
+  content:"";position:absolute;left:50%;top:50%;width:var(--light-size,6px);height:var(--light-size,6px);transform:translate(-50%,-50%);
+  border-radius:50%;background:#ffe0a2;box-shadow:0 0 6px #e5b25d;pointer-events:none;
+}
+.nebula-star:is(.is-current,.is-linked,:focus-visible,:hover):not(:has(>img))::before{
+  transform:translate(-50%,-50%) scale(1.25);background:#fff2cc;
+}
+.nebula-star.is-paired:not(:has(>img))::before{background:#f5bfd0}
+.nebula-star.is-dim{opacity:calc(var(--depth-opacity,.95) * .14);pointer-events:none;box-shadow:none}
 .nebula-star-title{
   position:absolute;display:none;top:calc(100% + 6px);left:50%;transform:translateX(-50%);
   background:#211810ef;border:1px solid #a68a56a8;color:#fff4d8;border-radius:3px;padding:4px 7px;
   pointer-events:none;white-space:nowrap;font-size:12px;line-height:1.35
 }
-.nebula-star:hover:not(:disabled) .nebula-star-title,.nebula-star:focus-visible .nebula-star-title,.nebula-star.is-current .nebula-star-title{display:block}
+.nebula-star:hover:not(:disabled) .nebula-star-title,.nebula-star:focus-visible .nebula-star-title,.nebula-star.is-current:has(>img) .nebula-star-title{display:block}
 .nebula-ident{
   position:absolute;left:0;top:0;z-index:1300;padding:24px 58px 25px 24px;pointer-events:none;
   background:radial-gradient(ellipse at 6% 3%,#080609eb 0%,#080609a6 52%,transparent 78%)

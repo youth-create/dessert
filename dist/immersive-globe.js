@@ -171,10 +171,11 @@
     if(place)candidates.unshift({place,normal:surfacePoint(place)});
     for(const entry of candidates){
       const {normal}=entry;
+      const current=entry.place===place;
       if(normal.dot(camera.position)<radius*1.12)continue;
       const point=normal.clone().multiplyScalar(radius*1.01).project(camera);
       const x=(point.x+1)*width*.5,y=(1-point.y)*height*.5;
-      const span=entry.place.name.length*12+25;
+      const span=entry.place.name.length*12+(current?33:25);
       const rect=[x-7,y-11,x+span,y+11];
       if(x<12||x+span>width-12||y<70||y>height-86||point.z< -1||point.z>1)continue;
       if(occupied.some(([l,t,r,b])=>rect[0]<r&&rect[2]>l&&rect[1]<b&&rect[3]>t))continue;
@@ -189,7 +190,8 @@
         button.setAttribute("aria-label",`飞往${entry.place.name}`);
         layer.append(button);
       }
-      button.classList.toggle("is-current",entry.place===place);
+      button.classList.toggle("is-current",current);
+      button.setAttribute("aria-pressed",String(current));
       button.style.left=`${x}px`;
       button.style.top=`${y}px`;
       occupied.push(rect);
@@ -310,16 +312,18 @@
           const distance=Math.max(this.min,Math.min(runtime.orbit.radius,restRadius*(place.type==="city"?.80:.91)));
           runtime.focus(target,surfacePoint(place).setLength(distance),mode==="attach"||slowMotion()?0:850);
         }else if (!place && country && (country !== lastCountry || lastPlace || mode === "attach")){
-          this.locate(country, runtime, mode === "attach" ? 0 : 680);
+          this.locate(country, runtime, mode !== "attach");
         }
         lastPlace=place;
         lastCountry = country;
       },
-      locate(code, runtime, duration = 680){
+      locate(code, runtime, animate = true){
         const surface = globe.locateCountry(code);
         if (!surface) return;
         const distance = T.MathUtils.clamp(runtime.orbit.radius, this.min, this.max);
-        runtime.focus(target, surface.setLength(distance), duration);
+        const angle=eye.copy(runtime.camera.position).sub(runtime.target).angleTo(surface);
+        const duration=animate&&angle>.001?420+angle*300:0;
+        runtime.focus(target, surface.setLength(distance), duration, undefined, {arc:true});
       },
       enterFromIntro(runtime){
         if (lastCountry || lastPlace || slowMotion()) return;

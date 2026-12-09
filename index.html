@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-  <!-- 单文件构建：dist → index.html，生成于 2026-12-08 -->
+  <!-- 单文件构建：dist → index.html，生成于 2026-12-09 -->
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#faf6ef">
@@ -50,6 +50,17 @@ svg{display:block;width:100%;height:auto}
 .masthead nav a[aria-current]::after{position:absolute;content:"";height:1px;background:var(--wine);left:0;right:0;bottom:7px}
 .quiet{background:transparent;border-color:transparent;color:var(--wine);font-size:13px}
 .methodology{white-space:nowrap}
+.masthead-actions{display:flex;align-items:center;gap:8px;flex:none}
+@media(max-width:1120px){
+  .masthead{flex-wrap:wrap;row-gap:4px}
+  .masthead nav{order:3;width:100%;justify-content:center;overflow:auto}
+  .masthead nav a{padding-block:7px 11px}
+  .masthead nav a[aria-current]::after{bottom:4px}
+}
+@media(max-width:420px){
+  .masthead-actions{gap:3px}
+  .masthead-actions .methodology{padding-inline:4px;font-size:12px}
+}
 main{min-height:75vh}
 .wrap,.base{max-width:1376px;margin-inline:auto;padding-inline:28px}
 .view{padding-block:32px 44px;animation:appear var(--motion)}
@@ -579,9 +590,16 @@ body.room-on .masthead{
   border-radius:3px;white-space:nowrap;font-size:11px;font-weight:600
 }
 .globe-city::before{content:"";display:block;width:4px;height:4px;transform:rotate(45deg);background:#8edddc}
-.globe-city.is-current{color:#fff0ca;background:#14212ff0;border-color:#e2be7599}
-.globe-city.is-current::before{background:#efc479}
 button.globe-city:hover,button.globe-city:focus-visible{background:#294958;color:#fff1ce;border-color:#aadad4}
+button.globe-city.is-current{
+  z-index:1;gap:8px;padding-inline:6px 8px;transform:translate(-11px,-50%);
+  color:#382515;background:#f4cd84;border-color:#fff1bd;
+  box-shadow:0 0 0 2px #503716,0 0 12px #ffc66f85
+}
+.globe-city.is-current::before{
+  width:8px;height:8px;border:1px solid #fff6dd;border-radius:50%;
+  transform:none;background:#8a5026;box-shadow:0 0 0 1px #8a5026
+}
 .globe-place-note{
   position:absolute;left:clamp(20px,4vw,61px);bottom:94px;z-index:2;width:max-content;
   display:grid;align-items:start;gap:5px;min-width:148px;padding:9px 12px;color:#eee1c5;
@@ -997,8 +1015,12 @@ body.reduce .globe-drawer,body.reduce .room-layer{animation:none}
   stroke-width:2.4;
   stroke-linejoin:round
 }
-.flat-chart .flat-place-mark path{fill:#e7b167;stroke:#834635;stroke-width:.72}
-.flat-chart .flat-place-mark text{fill:#4a2c22;stroke:#fff4df;font-size:8px}
+.flat-chart .flat-place-halo{fill:#ffe4a755;stroke:#8e542b;stroke-width:1.1}
+.flat-chart .flat-place-core{fill:#f4bd64;stroke:#fff6dd;stroke-width:1.1}
+.flat-chart .flat-place-mark text{
+  fill:#4a2c22;stroke:#fff4df;stroke-width:2.6;paint-order:stroke;stroke-linejoin:round;
+  font-size:9px;font-weight:700
+}
 .atlas-country-profile{border-bottom:1px solid var(--hair);padding-bottom:10px;margin:0 0 6px}
 .atlas-country-profile dl{margin:0}
 .atlas-country-profile dl div{
@@ -2159,14 +2181,10 @@ body[data-view=planets] .base button{color:var(--star-gold)}
 .nebula-star{
   position:absolute;display:block;left:0;top:0;width:var(--node-size,0px);aspect-ratio:1;
   transform:translate(-50%,-50%);transform-origin:0 0;padding:2px;overflow:visible;border-radius:50%;
-  border:1px solid #fff0b6;
-  background:linear-gradient(145deg,#fff0ca,#eec77d 46%,#b17843 67%,#f5dca0);
-  box-shadow:0 0 3px 1px #ffdb8e9c,0 0 10px #e29b56ab,0 0 24px #e3a6564e;
-  opacity:.95;transition:opacity 160ms,box-shadow 180ms;cursor:pointer;line-height:0;
-}
-.nebula-star::before{
-  content:"";position:absolute;inset:-4px;border-radius:50%;pointer-events:none;
-  border:1px solid #ffd98c49;filter:blur(1.4px)
+  border:1px solid #f0d7a4;
+  background:#d4b27d;
+  box-shadow:0 0 5px #e4ab5980;
+  opacity:var(--depth-opacity,.95);transition:box-shadow 180ms;cursor:pointer;line-height:0;
 }
 .nebula-star img{
   display:block;width:100%;height:100%;aspect-ratio:1;object-fit:contain;object-position:center;
@@ -2178,15 +2196,26 @@ body[data-view=planets] .base button{color:var(--star-gold)}
   box-shadow:0 0 2px 1px #fff0b7,0 0 8px 2px #ffcf7fc7,0 0 21px #f4ab5ea5,0 0 34px #b9784658;opacity:1
 }
 .nebula-star:hover:not(:disabled),.nebula-star:focus-visible{z-index:1250!important}
-.nebula-star.is-paired{border-color:#dc9bb8;box-shadow:0 0 0 1px #d593ab,0 0 13px #d593ab77}
-.nebula-star.is-dim{opacity:.13;pointer-events:none;box-shadow:none}
-.nebula-star.is-dim::before{display:none}
+.nebula-star.is-paired{border-color:#dc9bb8;box-shadow:0 0 0 1px #d593ab,0 0 13px #d593ab77;opacity:1}
+.nebula-star.is-linked{opacity:max(.82,var(--depth-opacity,.95))}
+.nebula-star.is-muted{opacity:calc(.18 + var(--depth-opacity,.95) * .17);box-shadow:none}
+.nebula-star.is-muted:is(:hover,:focus-visible):not(:disabled){opacity:.55}
+.nebula-star:not(:has(>img)){border-color:transparent;background:transparent;box-shadow:none}
+.nebula-star:not(:has(>img))::before{
+  content:"";position:absolute;left:50%;top:50%;width:var(--light-size,6px);height:var(--light-size,6px);transform:translate(-50%,-50%);
+  border-radius:50%;background:#ffe0a2;box-shadow:0 0 6px #e5b25d;pointer-events:none;
+}
+.nebula-star:is(.is-current,.is-linked,:focus-visible,:hover):not(:has(>img))::before{
+  transform:translate(-50%,-50%) scale(1.25);background:#fff2cc;
+}
+.nebula-star.is-paired:not(:has(>img))::before{background:#f5bfd0}
+.nebula-star.is-dim{opacity:calc(var(--depth-opacity,.95) * .14);pointer-events:none;box-shadow:none}
 .nebula-star-title{
   position:absolute;display:none;top:calc(100% + 6px);left:50%;transform:translateX(-50%);
   background:#211810ef;border:1px solid #a68a56a8;color:#fff4d8;border-radius:3px;padding:4px 7px;
   pointer-events:none;white-space:nowrap;font-size:12px;line-height:1.35
 }
-.nebula-star:hover:not(:disabled) .nebula-star-title,.nebula-star:focus-visible .nebula-star-title,.nebula-star.is-current .nebula-star-title{display:block}
+.nebula-star:hover:not(:disabled) .nebula-star-title,.nebula-star:focus-visible .nebula-star-title,.nebula-star.is-current:has(>img) .nebula-star-title{display:block}
 .nebula-ident{
   position:absolute;left:0;top:0;z-index:1300;padding:24px 58px 25px 24px;pointer-events:none;
   background:radial-gradient(ellipse at 6% 3%,#080609eb 0%,#080609a6 52%,transparent 78%)
@@ -2282,7 +2311,9 @@ body[data-view=planets] .nebula-tags .tag,.nebula-actions button,.nebula-pair bu
       <a href="#planets" data-nav="planets" aria-label="星图 · 甜品星云"><small>04</small> <span class="nav-long">星图 · 甜品星云</span><span class="nav-short" aria-hidden="true">星云</span></a>
       <a href="#recipes" data-nav="recipes" aria-label="宿舍甜品手册"><small>05</small> <span class="nav-long">食谱 · 宿舍手册</span><span class="nav-short" aria-hidden="true">食谱</span></a>
     </nav>
-    <button class="quiet methodology" data-action="method">口径与来源</button>
+    <div class="masthead-actions">
+      <button class="quiet methodology" data-action="method">口径与来源</button>
+    </div>
   </header>
   <main id="main" tabindex="-1" aria-busy="true"><p class="loading" role="status">正在打开图鉴…</p></main>
   <footer class="base"><span>甜味地理 <i>Sweet Atlas</i></span><button data-action="method" class="quiet">样本与计算口径</button></footer>
@@ -3219,16 +3250,33 @@ window.AtlasWorldGeography = [["FJI","斐济","大洋洲",177.975427,-17.826099,
       if(!shaded)paintGrid();
       for(const f of geography){
         const selectedHere=f.id===selected;
+        if(shaded&&selectedHere)continue;
         const active=byCountry.has(f.id);
         ctx.lineWidth=scale*(selectedHere?1.75:shaded?.74:1.12);
-        ctx.strokeStyle=shaded?(selectedHere?"#efcc89":flavor&&active?"#e4e1ca90":"#c8dfdf50"):mode==="sphere"?"#2a4041":"#746c5f";
+        ctx.strokeStyle=shaded?(flavor&&active?"#e4e1ca90":"#c8dfdf50"):mode==="sphere"?"#2a4041":"#746c5f";
         ctx.fillStyle=color(f,selected,active,flavor,flavorColor);
-        ctx.globalAlpha=shaded?selectedHere?.52:flavor&&active?.64:.02:flavor&&!active&&!selectedHere?.78:1;
+        ctx.globalAlpha=shaded?flavor&&active?.64:.02:flavor&&!active&&!selectedHere?.78:1;
         traceFeature(ctx,f,point);
         ctx.fill("evenodd");
         ctx.globalAlpha=1;ctx.stroke();
       }
-      if(shaded)paintGrid();
+      if(shaded){
+        paintGrid();
+        const feature=features.get(selected);
+        if(feature){
+          traceFeature(ctx,feature,point);
+          ctx.fillStyle="#f4ba59";
+          ctx.globalAlpha=.78;
+          ctx.fill("evenodd");
+          ctx.globalAlpha=1;
+          ctx.strokeStyle="#624220";
+          ctx.lineWidth=scale*4;
+          ctx.stroke();
+          ctx.strokeStyle="#fff1bd";
+          ctx.lineWidth=scale*2.15;
+          ctx.stroke();
+        }
+      }
       if(!shaded)oceanNames(ctx,point,mode,scale);
       if(mode==="folio"){
         ctx.setLineDash([4*scale,6*scale]);ctx.lineWidth=2.2*scale;ctx.strokeStyle="#9f593a";
@@ -5075,7 +5123,7 @@ function flavoredSquare(group,kind) {
       this.focus(this.spec.target,this.spec.position,animate?460:0);
       this.spec.reset?.();
     }
-    focus(target,position,duration=560,done){
+    focus(target,position,duration=560,done,{arc=false}={}){
       if(!this.spec)return;
       const to=target.clone(), end=position.clone();
       if(!duration||this.reduced()){
@@ -5093,7 +5141,11 @@ function flavoredSquare(group,kind) {
       let angle=endOrbit.theta-from.theta;
       angle=Math.atan2(Math.sin(angle),Math.cos(angle));
       endOrbit.theta=from.theta+angle;
-      this.flight={from,to,endOrbit,fromTarget:this.target.clone(),duration,started:performance.now(),done};
+      const startDirection=arc?new T.Vector3().setFromSpherical(from).normalize():null;
+      const rotation=arc?new T.Quaternion().setFromUnitVectors(startDirection,new T.Vector3().setFromSpherical(endOrbit).normalize()):null;
+      const started=performance.now();
+      this.flight={from,to,endOrbit,fromTarget:this.target.clone(),duration,started,done,
+        arc:arc?{startDirection,rotation,stepRotation:new T.Quaternion(),direction:new T.Vector3(),elapsed:0,lastFrame:started}:null};
       this.invalidate();
     }
     invalidate(shadow=false){
@@ -5109,12 +5161,26 @@ function flavoredSquare(group,kind) {
       let keep=false;
       if(this.flight){
         const flight=this.flight;
-        const step=clamp((time-flight.started)/flight.duration,0,1);
-        const ease=step*step*(3-2*step);
+        const arc=flight.arc;
+        if(arc){
+          // A late frame should extend the turn instead of skipping part of it.
+          arc.elapsed+=clamp(time-arc.lastFrame,0,50);
+          arc.lastFrame=Math.max(time,arc.lastFrame);
+        }
+        const step=clamp((arc?arc.elapsed:time-flight.started)/flight.duration,0,1);
+        const ease=arc?T.MathUtils.smootherstep(step,0,1):step*step*(3-2*step);
         this.target.lerpVectors(flight.fromTarget,flight.to,ease);
-        this.orbit.set(T.MathUtils.lerp(flight.from.radius,flight.endOrbit.radius,ease),
-          T.MathUtils.lerp(flight.from.phi,flight.endOrbit.phi,ease),T.MathUtils.lerp(flight.from.theta,flight.endOrbit.theta,ease));
-        this.camera.position.setFromSpherical(this.orbit).add(this.target);
+        const radius=T.MathUtils.lerp(flight.from.radius,flight.endOrbit.radius,ease);
+        if(flight.arc&&step<1){
+          const {startDirection,rotation,stepRotation,direction}=flight.arc;
+          stepRotation.identity().slerp(rotation,ease);
+          direction.copy(startDirection).applyQuaternion(stepRotation).setLength(radius);
+          this.orbit.setFromVector3(direction);
+          this.camera.position.copy(direction).add(this.target);
+        }else{
+          this.orbit.set(radius,T.MathUtils.lerp(flight.from.phi,flight.endOrbit.phi,ease),T.MathUtils.lerp(flight.from.theta,flight.endOrbit.theta,ease));
+          this.camera.position.setFromSpherical(this.orbit).add(this.target);
+        }
         this.camera.lookAt(this.target);
         this.dirty=true;
         if(step<1)keep=true;
@@ -6254,10 +6320,11 @@ window.AtlasCoverContours = {"世":[1.0,[["M",0.5391,0.267],["L",0.5391,0.5191],
     if(place)candidates.unshift({place,normal:surfacePoint(place)});
     for(const entry of candidates){
       const {normal}=entry;
+      const current=entry.place===place;
       if(normal.dot(camera.position)<radius*1.12)continue;
       const point=normal.clone().multiplyScalar(radius*1.01).project(camera);
       const x=(point.x+1)*width*.5,y=(1-point.y)*height*.5;
-      const span=entry.place.name.length*12+25;
+      const span=entry.place.name.length*12+(current?33:25);
       const rect=[x-7,y-11,x+span,y+11];
       if(x<12||x+span>width-12||y<70||y>height-86||point.z< -1||point.z>1)continue;
       if(occupied.some(([l,t,r,b])=>rect[0]<r&&rect[2]>l&&rect[1]<b&&rect[3]>t))continue;
@@ -6272,7 +6339,8 @@ window.AtlasCoverContours = {"世":[1.0,[["M",0.5391,0.267],["L",0.5391,0.5191],
         button.setAttribute("aria-label",`飞往${entry.place.name}`);
         layer.append(button);
       }
-      button.classList.toggle("is-current",entry.place===place);
+      button.classList.toggle("is-current",current);
+      button.setAttribute("aria-pressed",String(current));
       button.style.left=`${x}px`;
       button.style.top=`${y}px`;
       occupied.push(rect);
@@ -6393,16 +6461,18 @@ window.AtlasCoverContours = {"世":[1.0,[["M",0.5391,0.267],["L",0.5391,0.5191],
           const distance=Math.max(this.min,Math.min(runtime.orbit.radius,restRadius*(place.type==="city"?.80:.91)));
           runtime.focus(target,surfacePoint(place).setLength(distance),mode==="attach"||slowMotion()?0:850);
         }else if (!place && country && (country !== lastCountry || lastPlace || mode === "attach")){
-          this.locate(country, runtime, mode === "attach" ? 0 : 680);
+          this.locate(country, runtime, mode !== "attach");
         }
         lastPlace=place;
         lastCountry = country;
       },
-      locate(code, runtime, duration = 680){
+      locate(code, runtime, animate = true){
         const surface = globe.locateCountry(code);
         if (!surface) return;
         const distance = T.MathUtils.clamp(runtime.orbit.radius, this.min, this.max);
-        runtime.focus(target, surface.setLength(distance), duration);
+        const angle=eye.copy(runtime.camera.position).sub(runtime.target).angleTo(surface);
+        const duration=animate&&angle>.001?420+angle*300:0;
+        runtime.focus(target, surface.setLength(distance), duration, undefined, {arc:true});
       },
       enterFromIntro(runtime){
         if (lastCountry || lastPlace || slowMotion()) return;
@@ -7125,7 +7195,7 @@ window.AtlasCoverContours = {"世":[1.0,[["M",0.5391,0.267],["L",0.5391,0.5191],
     });
     if(flat&&ui.place){
       const [x,y]=polar(ui.place.lon,ui.place.lat);
-      root.querySelector("[data-camera=map]")?.insertAdjacentHTML("beforeend",`<g class="flat-place-mark" transform="translate(${x},${y})" pointer-events="none"><path d="M0-5 5 0 0 5-5 0Z"/><text x="8" y="-4">${esc(ui.place.name)}</text></g>`);
+      root.querySelector("[data-camera=map]")?.insertAdjacentHTML("beforeend",`<g class="flat-place-mark" transform="translate(${x},${y})" pointer-events="none" role="img" aria-label="${esc("已定位："+ui.place.name)}"><circle r="7" class="flat-place-halo"/><circle r="3.6" class="flat-place-core"/><text x="10" y="-5">${esc(ui.place.name)}</text></g>`);
     }
     const body=root.querySelector(".drawer-body");
     if(body&&ui.scroll[ui.drawer])body.scrollTop=ui.scroll[ui.drawer];
@@ -9279,11 +9349,13 @@ window.AtlasCoverContours = {"世":[1.0,[["M",0.5391,0.267],["L",0.5391,0.5191],
     {id:"tea", name:"茶香与豆香", x:-153, y:105, z:150, examples:["mochi","dorayaki","anmitsu","che-ba-mau"]},
     {id:"spice", name:"香料与糖蜜", x:108, y:80, z:-176, examples:["pumpkin","arroz","suspiro","apple-strudel","gingerbread","gulab-jamun"]}
   ];
-  const highlights = new Set(["sago","mochi","pavlova","tiramisu","log","brig","sticky","brulee","pumpkin","arroz","choco","lamington","nanaimo","malva","anzac","dorayaki","rose-milk","alfajor"]);
+  const linkThreshold=.16;
 
   function solve(records, similarity) {
     const indices = new Map(records.map((record,index)=>[record.id,index]));
     const scores = records.map((record,i)=>records.map((other,j)=>i===j?0:similarity(record,other)));
+    const degrees=scores.map(row=>row.filter(weight=>weight>=linkThreshold).length);
+    const maxDegree=Math.max(1,...degrees);
     const counts = new Map();
     const nodes = records.map((record,i)=>{
       let group=groups[0], strongest=-1;
@@ -9296,9 +9368,9 @@ window.AtlasCoverContours = {"世":[1.0,[["M",0.5391,0.267],["L",0.5391,0.5191],
       const angle=2.39996*position;
       const offset=11+Math.sqrt(position)*21;
       return {
-        record,group,
+        record,group,degree:degrees[i],
         x:group.x+Math.cos(angle)*offset, y:group.y+Math.sin(angle)*offset, z:group.z+Math.sin(angle*.77)*offset,
-        vx:0,vy:0,vz:0, radius:highlights.has(record.id)?22+record.sweet*1.1:12+record.sweet*.9
+        vx:0,vy:0,vz:0, radius:11+13*Math.sqrt(degrees[i]/maxDegree)
       };
     });
 
@@ -9311,7 +9383,7 @@ window.AtlasCoverContours = {"世":[1.0,[["M",0.5391,0.267],["L",0.5391,0.5191],
           const dx=b.x-a.x,dy=b.y-a.y,dz=b.z-a.z;
           const distance=Math.max(.01,Math.hypot(dx,dy,dz));
           const weight=scores[i][j];
-          const spring=weight>=.16?(distance-(192-132*weight))*.014*weight:0;
+          const spring=weight>=linkThreshold?(distance-(192-132*weight))*.014*weight:0;
           const charge=Math.min(10,6700/(distance*distance));
           const collision=Math.max(0,a.radius+b.radius+9-distance)*.34;
           const pull=(spring-charge-collision)*cooling/distance;
@@ -9329,7 +9401,7 @@ window.AtlasCoverContours = {"世":[1.0,[["M",0.5391,0.267],["L",0.5391,0.5191],
 
     return nodes.map((node,i)=>({...node,neighbors:nodes
       .map((other,j)=>({id:other.record.id,weight:scores[i][j]}))
-      .filter(other=>other.weight>0)
+      .filter(other=>other.weight>=linkThreshold)
       .sort((a,b)=>b.weight-a.weight||a.id.localeCompare(b.id))}));
   }
 
@@ -9418,7 +9490,15 @@ window.AtlasCoverContours = {"世":[1.0,[["M",0.5391,0.267],["L",0.5391,0.5191],
     const sprites=nodes.map(node=>({node,element:view.querySelector('[data-value="'+CSS.escape(node.record.id)+'"]')}));
     const row=new Map(nodes.map(node=>[node.record.id,{}]));
     const selected=nodes.find(node=>node.record.id===current);
+    const visibleCount=nodes.filter(node=>node.visible).length;
+    const farOpacity=.27+.12*(1-Math.min(1,visibleCount/55));
     const links=(selected?.neighbors||[]).filter(n=>nodes.find(p=>p.record.id===n.id)?.visible).slice(0,4);
+    const linked=new Set(links.map(({id})=>id));
+    for(const {node,element} of sprites){
+      const id=node.record.id;
+      element.classList.toggle("is-linked",linked.has(id));
+      element.classList.toggle("is-muted",Boolean(selected&&id!==current&&!linked.has(id)));
+    }
     const rotate=stage.querySelector('[data-space-action="auto"]');
     let width=1,height=1,dpr=1,raf=0,previous=0,drag=null,stopped=false,suppress=0,motionAllowed=!reduce;
     let discScale=1;
@@ -9441,7 +9521,10 @@ window.AtlasCoverContours = {"世":[1.0,[["M",0.5391,0.267],["L",0.5391,0.5191],
       surface.height=Math.max(1,Math.round(height*dpr));
       context?.setTransform(dpr,0,0,dpr,0,0);
       discScale=Math.min(1.2,Math.max(.63,Math.min(width/1080,height/650)))*1.84;
-      for(const {node,element} of sprites)element.style.setProperty("--node-size",node.radius*discScale+"px");
+      for(const {node,element} of sprites){
+        element.style.setProperty("--node-size",node.radius*discScale+"px");
+        element.style.setProperty("--light-size",node.radius*.32+"px");
+      }
       draw();
     }
 
@@ -9473,6 +9556,11 @@ window.AtlasCoverContours = {"世":[1.0,[["M",0.5391,0.267],["L",0.5391,0.5191],
         element.style.scale=perspective;
         element.style.zIndex=Math.round(p.z+300)+(node.record.id===current?600:0);
         element.style.visibility=inside?"visible":"hidden";
+        if(inside){
+          const proximity=clamp((p.z+210)/440,0,1);
+          const opacity=farOpacity+(1-farOpacity)*Math.pow(proximity,1.65);
+          element.style.setProperty("--depth-opacity",opacity.toFixed(3));
+        }
       }
       if(!context)return;
       context.clearRect(0,0,width,height);
@@ -9580,7 +9668,7 @@ window.AtlasCoverContours = {"世":[1.0,[["M",0.5391,0.267],["L",0.5391,0.5191],
     observer.observe(view);reflectRotation();resize();request();
     return ()=>{stopped=true;cancelAnimationFrame(raf);observer.disconnect();signal.abort();};
   }
-  window.AtlasNebulaSpace={groups,solve,camera,mount};
+  window.AtlasNebulaSpace={groups,linkThreshold,solve,camera,mount};
 })();
 
 </script>
@@ -9592,10 +9680,13 @@ window.AtlasCoverContours = {"世":[1.0,[["M",0.5391,0.267],["L",0.5391,0.5191],
 
   function star(node,focused){
     const d=node.record,selected=d.id===focused;
-    const label=d.name+" · "+d.country;
+    const degree=`度数 ${node.degree}`;
+    const label=`${d.name} · ${d.country} · ${degree}`;
+    const art=artSrc(d);
+    const image=art?`<img src="${esc(art)}" alt="" width="360" height="360" loading="lazy" decoding="async" onerror="this.remove()">`:"";
     return `<button type="button" class="nebula-star${selected?" is-current":""}${node.visible?"":" is-dim"}${state.pair.includes(d.id)?" is-paired":""}"
-      data-action="nebula-pick" data-value="${d.id}" aria-label="${esc(label)}" aria-pressed="${selected}" ${node.visible?"":"disabled"} title="${esc(label)}">
-      ${dishImage(d)}<span class="nebula-star-title">${esc(d.name)}</span></button>`;
+      data-action="nebula-pick" data-value="${d.id}" aria-label="${esc(label)}" aria-pressed="${selected}" ${node.visible?"":"disabled"}>
+      ${image}<span class="nebula-star-title">${esc(d.name)} · ${degree}</span></button>`;
   }
 
   function profile(entry,visible){
@@ -9675,7 +9766,8 @@ window.AtlasCoverContours = {"世":[1.0,[["M",0.5391,0.267],["L",0.5391,0.5191],
       </section>
       <details class="nebula-method">
         <summary>星图怎样排布</summary>
-        <p>带插画的圆片代表甜品，金色光点构成背景。甜品按 Jaccard 风味相似度相互吸引，斥力和碰撞约束为节点留出空间，风味组中心提供轻微引力。筛选保留计算后的三维坐标。选择甜品可查看最相近的几条关系和具体相似度。</p>
+        <p>每个插画或光点代表一款甜品，悬停可查看名称。节点随视角由近到远逐渐变淡。甜品按 Jaccard 风味相似度排布，选中后会突出显示相近的甜品和连线。</p>
+        <p>度数是在全库中与该甜品的风味相似度达到 ${pct(nebula.linkThreshold)} 的其他甜品数量。度数越高，节点的基础尺寸越大。近处节点会因透视显得更大，悬停可查看具体度数。</p>
       </details>
     </div>`;
   }
@@ -10817,9 +10909,8 @@ render();
   const style = document.createElement("style");
   style.textContent = `
   #jingle-player{
-    position:fixed; right:22px; bottom:22px; z-index:80;
-    display:flex; align-items:center; gap:10px;
-    padding:8px 14px 8px 8px; border-radius:999px;
+    display:flex; align-items:center; gap:7px; flex:none;
+    padding:3px 8px 3px 3px; border-radius:999px;
     background:rgba(255,251,244,.82); border:1px solid rgba(120,96,72,.28);
     box-shadow:0 10px 26px -14px rgba(58,42,28,.55), 0 1px 0 rgba(255,255,255,.7) inset;
     backdrop-filter:blur(10px) saturate(1.05);
@@ -10833,7 +10924,7 @@ render();
     box-shadow:0 12px 30px -12px rgba(160,96,52,.55), 0 1px 0 rgba(255,255,255,.8) inset;
   }
   #jingle-player .jp-btn{
-    position:relative; width:34px; height:34px; flex:0 0 34px;
+    position:relative; width:28px; height:28px; flex:0 0 28px;
     display:grid; place-items:center; border:none; border-radius:50%;
     background:linear-gradient(150deg,#b9825a,#8d5f42); color:#fff8ee;
     cursor:pointer; padding:0; transition:transform .25s ease, filter .25s ease;
@@ -10853,23 +10944,20 @@ render();
   }
   #jingle-player .jp-label{ white-space:nowrap; }
   #jingle-player .jp-label b{ font-weight:600; letter-spacing:.04em; }
-  #jingle-player .jp-label span{ opacity:.62; margin-left:4px; font-size:11.5px; }
   #jingle-player .jp-vol{
-    -webkit-appearance:none; appearance:none; width:0; opacity:0;
+    -webkit-appearance:none; appearance:none; width:48px; margin:0;
     height:3px; border-radius:2px; background:rgba(120,96,72,.28);
-    transition:width .3s ease, opacity .3s ease; cursor:pointer;
-  }
-  #jingle-player:hover .jp-vol, #jingle-player:focus-within .jp-vol, #jingle-player.on .jp-vol{
-    width:62px; opacity:1;
+    cursor:pointer;
   }
   #jingle-player .jp-vol::-webkit-slider-thumb{
     -webkit-appearance:none; width:11px; height:11px; border-radius:50%;
     background:#a3714e; border:2px solid #fff8ee; box-shadow:0 1px 3px rgba(90,64,44,.4);
   }
-  @media (max-width:640px){
-    #jingle-player{ right:14px; bottom:14px; padding:7px 12px 7px 7px; }
-    #jingle-player .jp-vol{ width:52px; opacity:1; }
-    #jingle-player .jp-label span{ display:none; }
+  @media (max-width:1400px){
+    #jingle-player .jp-label{ display:none; }
+  }
+  @media (max-width:420px){
+    #jingle-player .jp-vol{ width:38px; }
   }
   @media (prefers-reduced-motion:reduce){
     #jingle-player.on .jp-btn::after{ animation:none; }
@@ -10880,7 +10968,7 @@ render();
   wrap.id = "jingle-player";
   wrap.innerHTML = `
     <button class="jp-btn" type="button" aria-pressed="false" title="播放 Jingle Bells" aria-label="播放 Jingle Bells">${ICON_NOTE}</button>
-    <span class="jp-label"><b>Jingle Bells</b><span>冬日铃音</span></span>
+    <span class="jp-label"><b>Jingle Bells</b></span>
     <input class="jp-vol" type="range" min="0" max="100" value="60" aria-label="音量">`;
 
   const btn = wrap.querySelector(".jp-btn");
@@ -10908,13 +10996,14 @@ render();
   });
 
   function mount(){
-    if(!document.body.contains(wrap)) document.body.append(wrap);
+    document.querySelector(".masthead-actions")?.append(wrap);
   }
   if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", mount);
   else mount();
 
   window.JinglePlayer = { play: start, pause: stop, toggle: () => (playing ? stop() : start()) };
 })();
+
 </script>
 </body>
 </html>

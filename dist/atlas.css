@@ -40,6 +40,17 @@ svg{display:block;width:100%;height:auto}
 .masthead nav a[aria-current]::after{position:absolute;content:"";height:1px;background:var(--wine);left:0;right:0;bottom:7px}
 .quiet{background:transparent;border-color:transparent;color:var(--wine);font-size:13px}
 .methodology{white-space:nowrap}
+.masthead-actions{display:flex;align-items:center;gap:8px;flex:none}
+@media(max-width:1120px){
+  .masthead{flex-wrap:wrap;row-gap:4px}
+  .masthead nav{order:3;width:100%;justify-content:center;overflow:auto}
+  .masthead nav a{padding-block:7px 11px}
+  .masthead nav a[aria-current]::after{bottom:4px}
+}
+@media(max-width:420px){
+  .masthead-actions{gap:3px}
+  .masthead-actions .methodology{padding-inline:4px;font-size:12px}
+}
 main{min-height:75vh}
 .wrap,.base{max-width:1376px;margin-inline:auto;padding-inline:28px}
 .view{padding-block:32px 44px;animation:appear var(--motion)}

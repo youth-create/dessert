@@ -313,7 +313,7 @@
     });
     if(flat&&ui.place){
       const [x,y]=polar(ui.place.lon,ui.place.lat);
-      root.querySelector("[data-camera=map]")?.insertAdjacentHTML("beforeend",`<g class="flat-place-mark" transform="translate(${x},${y})" pointer-events="none"><path d="M0-5 5 0 0 5-5 0Z"/><text x="8" y="-4">${esc(ui.place.name)}</text></g>`);
+      root.querySelector("[data-camera=map]")?.insertAdjacentHTML("beforeend",`<g class="flat-place-mark" transform="translate(${x},${y})" pointer-events="none" role="img" aria-label="${esc("已定位："+ui.place.name)}"><circle r="7" class="flat-place-halo"/><circle r="3.6" class="flat-place-core"/><text x="10" y="-5">${esc(ui.place.name)}</text></g>`);
     }
     const body=root.querySelector(".drawer-body");
     if(body&&ui.scroll[ui.drawer])body.scrollTop=ui.scroll[ui.drawer];

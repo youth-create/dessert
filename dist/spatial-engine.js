@@ -194,7 +194,7 @@
       this.focus(this.spec.target,this.spec.position,animate?460:0);
       this.spec.reset?.();
     }
-    focus(target,position,duration=560,done){
+    focus(target,position,duration=560,done,{arc=false}={}){
       if(!this.spec)return;
       const to=target.clone(), end=position.clone();
       if(!duration||this.reduced()){
@@ -212,7 +212,11 @@
       let angle=endOrbit.theta-from.theta;
       angle=Math.atan2(Math.sin(angle),Math.cos(angle));
       endOrbit.theta=from.theta+angle;
-      this.flight={from,to,endOrbit,fromTarget:this.target.clone(),duration,started:performance.now(),done};
+      const startDirection=arc?new T.Vector3().setFromSpherical(from).normalize():null;
+      const rotation=arc?new T.Quaternion().setFromUnitVectors(startDirection,new T.Vector3().setFromSpherical(endOrbit).normalize()):null;
+      const started=performance.now();
+      this.flight={from,to,endOrbit,fromTarget:this.target.clone(),duration,started,done,
+        arc:arc?{startDirection,rotation,stepRotation:new T.Quaternion(),direction:new T.Vector3(),elapsed:0,lastFrame:started}:null};
       this.invalidate();
     }
     invalidate(shadow=false){
@@ -228,12 +232,26 @@
       let keep=false;
       if(this.flight){
         const flight=this.flight;
-        const step=clamp((time-flight.started)/flight.duration,0,1);
-        const ease=step*step*(3-2*step);
+        const arc=flight.arc;
+        if(arc){
+          // A late frame should extend the turn instead of skipping part of it.
+          arc.elapsed+=clamp(time-arc.lastFrame,0,50);
+          arc.lastFrame=Math.max(time,arc.lastFrame);
+        }
+        const step=clamp((arc?arc.elapsed:time-flight.started)/flight.duration,0,1);
+        const ease=arc?T.MathUtils.smootherstep(step,0,1):step*step*(3-2*step);
         this.target.lerpVectors(flight.fromTarget,flight.to,ease);
-        this.orbit.set(T.MathUtils.lerp(flight.from.radius,flight.endOrbit.radius,ease),
-          T.MathUtils.lerp(flight.from.phi,flight.endOrbit.phi,ease),T.MathUtils.lerp(flight.from.theta,flight.endOrbit.theta,ease));
-        this.camera.position.setFromSpherical(this.orbit).add(this.target);
+        const radius=T.MathUtils.lerp(flight.from.radius,flight.endOrbit.radius,ease);
+        if(flight.arc&&step<1){
+          const {startDirection,rotation,stepRotation,direction}=flight.arc;
+          stepRotation.identity().slerp(rotation,ease);
+          direction.copy(startDirection).applyQuaternion(stepRotation).setLength(radius);
+          this.orbit.setFromVector3(direction);
+          this.camera.position.copy(direction).add(this.target);
+        }else{
+          this.orbit.set(radius,T.MathUtils.lerp(flight.from.phi,flight.endOrbit.phi,ease),T.MathUtils.lerp(flight.from.theta,flight.endOrbit.theta,ease));
+          this.camera.position.setFromSpherical(this.orbit).add(this.target);
+        }
         this.camera.lookAt(this.target);
         this.dirty=true;
         if(step<1)keep=true;
